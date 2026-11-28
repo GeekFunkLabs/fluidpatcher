@@ -98,7 +98,6 @@ def _walk(node, path=None, names=None):
             _walk(v, path + (i,), names)
 
 def _load_yaml(text, path=None):
-    print(f"{path}:\n{text}\n\n")
     loader = _BankLoader(text)
     loader.source_path = (
         Path(path).resolve() if path is not None else None
@@ -256,7 +255,7 @@ class _Patch:
     def __getitem__(self, zone):
         if isinstance(zone, int):
             return self._patch.get(zone) or self._root.get(zone)
-        elif name in ("rules", "messages"):
+        elif zone in ("rules", "messages"):
             return self._root.get(zone, []) + self._patch.get(zone, [])
         else:
             return self._root.get(zone, {}) | self._patch.get(zone, {})
@@ -517,9 +516,9 @@ class MidiRule(_BankObject):
     Attributes:
       type (str): Matching message type
       totype (str): Resulting message type (default: ``self.type``)
-      chan (_Route): Channel range/transform (optional)
-      num (_Route): Parameter range/transform (optional)
-      val (_Route): Value range/transform (optional)
+      chan (Route): Channel range/transform (optional)
+      num (Route): Parameter range/transform (optional)
+      val (Route): Value range/transform (optional)
       **pars (dict): additional parameters for custom functionality
     """
     def _route_property(par):
@@ -562,10 +561,10 @@ class MidiRule(_BankObject):
             return
         if m := self.re_range.fullmatch(str(spec)):
             values = [_resolve(x, names) for x in m.groups()]
-            self.__dict__[par] = _Route(*values)
+            self.__dict__[par] = Route(*values)
         elif m := self.re_affine.fullmatch(str(spec)):
             values = [_resolve(x, names) for x in m.groups()]
-            self.__dict__[par] = _Route.from_affine(*values)
+            self.__dict__[par] = Route.from_affine(*values)
         else:
             raise BankValidationError(
                 f"Invalid {par} route {spec!r}"
@@ -593,7 +592,7 @@ class MidiRule(_BankObject):
         )
 
 
-class _Route:
+class Route:
     """
     An object that expresses MIDI parameter ranges/transforms.
 
@@ -613,7 +612,7 @@ class _Route:
 
     def __init__(self, min, max, tomin, tomax):
         """
-        Creates a _Route based on from-to ranges
+        Creates a Route based on from-to ranges
 
         Args:
           min (int|float): minimum value to match
@@ -658,7 +657,7 @@ class _Route:
     @classmethod
     def from_affine(cls, min, max, mul, add):
         """
-        Creates a _Route using an affine transform
+        Creates a Route using an affine transform
 
         Args:
           min (int|float): minimum value to match
@@ -678,7 +677,7 @@ class _Route:
         return spec
 
     def __eq__(self, other):
-        if not isinstance(other, _Route):
+        if not isinstance(other, Route):
             return NotImplemented
         return (
             self.min == other.min
@@ -690,7 +689,7 @@ class _Route:
     def __iter__(self):
         tovals = range(int(self.tomin), int(self.tomax) + 1)
         return iter(
-            _Route.from_ranges(self.min, self.max, n, n) for n in tovals
+            Route(self.min, self.max, n, n) for n in tovals
         )
 
 
@@ -796,7 +795,7 @@ class MidiFile(_BankObject):
 
     @property
     def jumps(self):
-        return self.__dict__["jumps"]
+        return self.__dict__.get("jumps", [])
 
     @jumps.setter
     def jumps(self, val):
@@ -806,7 +805,7 @@ class MidiFile(_BankObject):
 
     @property
     def mask(self):
-        return self.__dict__["mask"]
+        return self.__dict__.get("mask", [])
 
     @mask.setter
     def mask(self, val):
@@ -841,14 +840,14 @@ class LadspaEffect(_BankObject):
 
     @property
     def audio(self):
-        return self.__dict__["audio"]
+        return self.__dict__.get("audio", ("Input", "Output"))
 
     @audio.setter
     def audio(self, val):
-        if val == "stereo":
-            val = "Input L", "Input R", "Output L", "Output R"
-        elif val == "mono":
+        if val == "mono":
             val = "Input", "Output"
+        elif val == "stereo":
+            val = "Input L", "Input R", "Output L", "Output R"
         self.__dict__["audio"] = val
 
     def _subvalidate(self, path=None, names=None):
