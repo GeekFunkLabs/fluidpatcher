@@ -122,7 +122,7 @@ class Router:
             for rule in self.fluidrules[::-1]:
                 self.synth.router_addrule(rule)
         else:
-            if hasattr(rule, "chan"):
+            if rule.chan is not None:
                 for tochan in rule.chan:
                     self.rules.append(RouterRule(rule.copy(chan=tochan)))
             else:

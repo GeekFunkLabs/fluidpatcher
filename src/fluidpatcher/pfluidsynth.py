@@ -416,9 +416,9 @@ class LadspaEffect:
     def __init__(self, synth, name, fx):
         self.ladspa = synth.ladspa
         lib = str(fx._lib).encode()
+        audio = getattr(fx, "audio", ("Input", "Output"))
         plugin = getattr(fx, "plugin", "").encode() or None
         channels = getattr(fx, "channels", [])
-        audio = getattr(fx, "audio", ("Input", "Output"))
         portvals = getattr(fx, "vals", {})
         groups = set([(n - 1) % len(synth.port_mapping) for n in channels])
         aports = [port.encode() for port in audio]
