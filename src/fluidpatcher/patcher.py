@@ -38,6 +38,10 @@ SYNTH_DEFAULTS = {"synth.chorus.active": 1, "synth.reverb.active": 1,
                   "synth.reverb.room-size": 0.2, "synth.reverb.width": 0.5,
                   "synth.gain": 0.2}
 
+PATCHCORD = LadspaEffect(
+    lib=PATCHCORD_LIB, _lib=PATCHCORD_LIB, audio="mono"
+)
+
 
 class FluidPatcher:
     """
@@ -179,7 +183,7 @@ class FluidPatcher:
         # ladspa effects
         wanted = self.bank[patch]["ladspafx"]
         if PATCHCORD_LIB is not None:
-            wanted |= {"_patchcord": LadspaEffect(lib=PATCHCORD_LIB)}
+            wanted |= {"_patchcord": PATCHCORD}
         if set(wanted) != set(self._synth.ladspafx):
             self._synth.fxchain_clear()
             for name, fx in wanted.items():
