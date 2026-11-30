@@ -3,14 +3,7 @@ doc: |
   features as possible, to make sure everything is working.
 
 names:
-  #include control_names.txt
-  volume: 7
-  expression: 11
-  brightness: 74
-  reverb: 91
-  chorus: 93
-  portamento: 65
-  legato: 68
+  !include names.txt
 
 patches:
 
