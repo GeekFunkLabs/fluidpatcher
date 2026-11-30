@@ -1,0 +1,19 @@
+# modify this with values for your MIDI controller
+slider1: 12
+slider2: 13
+slider3: 14
+slider4: 15
+pad1: 47
+pad2: 48
+pad3: 49
+button1: 50
+button2: 51
+# common control change numbers
+volume: 7
+expression: 11
+brightness: 74
+reverb: 91
+chorus: 93
+portamento: 65
+legato: 68
+
